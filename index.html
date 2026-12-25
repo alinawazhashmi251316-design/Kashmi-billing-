@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f296b" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Kashmi Electric Store — Billing App</title>
+  <style>
+    :root {
+      --primary: #0f296b;
+      --primary-2: #1d4ed8;
+      --accent: #0f766e;
+      --bg: #eef2f7;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --line: #cbd5e1;
+      --danger: #dc2626;
+      --wa: #16a34a;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 86px;
+    }
+
+    /* Top Bar */
+    .app-bar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: linear-gradient(135deg, var(--primary), var(--primary-2));
+      color: #fff;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 3px 12px rgba(15, 41, 107, 0.25);
+    }
+    .app-title { font-size: 16px; font-weight: 700; line-height: 1.2; }
+    .app-sub { font-size: 11px; opacity: 0.88; }
+    .chip-btn {
+      background: rgba(255,255,255,0.16);
+      border: 1px solid rgba(255,255,255,0.32);
+      color: #fff;
+      padding: 7px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .container { max-width: 780px; margin: 14px auto; padding: 0 12px; }
+    .view { display: none; }
+    .view.active { display: block; }
+
+    .card {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+      margin-bottom: 14px;
+    }
+
+    /* Shop Header */
+    .shop-head {
+      text-align: center;
+      border-bottom: 2px solid var(--primary);
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+    }
+    .shop-head h1 { margin: 0; font-size: 21px; color: var(--primary); letter-spacing: 0.4px; }
+    .shop-head p { margin: 3px 0; font-size: 13px; color: #334155; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
+    input, select {
+      width: 100%;
+      padding: 10px 11px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      font-size: 14px;
+      background: #fff;
+      color: var(--text);
+    }
+    input:focus, select:focus {
+      outline: 2px solid rgba(29, 78, 216, 0.25);
+      border-color: var(--primary-2);
+    }
+
+    /* Items Table */
+    .table-wrap {
+      overflow-x: auto;
+      margin-top: 12px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+    }
+    table { width: 100%; border-collapse: collapse; min-width: 540px; }
+    th, td { padding: 8px; border-bottom: 1px solid #e2e8f0; font-size: 13px; }
+    th { background: var(--primary); color: #fff; text-align: left; font-weight: 600; }
+    td input { padding: 7px 8px; border-radius: 7px; }
+    .num { text-align: right; }
+    .amt { font-weight: 700; white-space: nowrap; }
+    .del-btn {
+      background: #fee2e2;
+      color: var(--danger);
+      border: none;
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Totals */
+    .totals {
+      margin-top: 14px;
+      margin-left: auto;
+      max-width: 340px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .total-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 0;
+      font-size: 14px;
+    }
+    .total-row input { width: 105px; padding: 6px 8px; text-align: right; }
+    .grand-row {
+      border-top: 2px solid var(--primary);
+      margin-top: 6px;
+      padding-top: 8px;
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    /* Digital Urdu Signature */
+    .sig-section {
+      margin-top: 18px;
+      display: flex;
+      justify-content: flex-end;
+    }
+    .sig-box {
+      width: 255px;
+      text-align: center;
+      border: 1px solid #dbeafe;
+      background: linear-gradient(180deg, #f8fbff 0%, #eff6ff 100%);
+      border-radius: 12px;
+      padding: 10px 12px 8px;
+    }
+    .sig-badge {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--primary);
+      background: #dbeafe;
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-bottom: 4px;
+    }
+    .sig-urdu {
+      direction: rtl;
+      font-family: "Noto Nastaliq Urdu", "Jameel Noori Nastaleeq", "Urdu Typesetting", serif;
+      font-size: 27px;
+      line-height: 1.5;
+      color: #0f296b;
+      text-shadow: 0.4px 0 0 #0f296b;
+      transform: rotate(-2deg);
+      margin: 2px 0;
+    }
+    .sig-svg {
+      width: 100%;
+      height: 22px;
+      display: block;
+      margin-top: -4px;
+    }
+    .sig-line {
+      border-top: 1.5px solid #0f296b;
+      margin-top: 2px;
+      padding-top: 5px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #334155;
+    }
+
+    /* Actions */
+    .actions {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 9px;
+      margin-top: 14px;
+    }
+    .btn {
+      border: none;
+      border-radius: 11px;
+      padding: 12px;
+      font-size: 14px;
+      font-weight: 700;
+      color: #fff;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn-add { background: var(--accent); }
+    .btn-save { background: #0369a1; }
+    .btn-print { background: var(--primary); }
+    .btn-wa { background: var(--wa); }
+    .btn-new { background: #475569; grid-column: span 2; }
+
+    /* Lists & Backup */
+    .list-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 12px;
+      border: 1px solid #e2e8f0;
+      border-radius: 11px;
+      margin-bottom: 9px;
+      background: #fff;
+    }
+    .list-meta { font-size: 12px; color: var(--muted); }
+    .small-btn {
+      padding: 7px 10px;
+      border-radius: 8px;
+      border: none;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-left: 4px;
+    }
+    .load-btn { background: #dbeafe; color: var(--primary); }
+    .rm-btn { background: #fee2e2; color: var(--danger); }
+    .row-flex { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+
+    .toast {
+      position: fixed;
+      bottom: 80px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #0f172a;
+      color: #fff;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 50;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* Bottom App Nav */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #fff;
+      border-top: 1px solid var(--line);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+      z-index: 30;
+    }
+    .nav-btn {
+      background: none;
+      border: none;
+      padding: 7px 4px;
+      border-radius: 10px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .nav-btn.active { background: #eff6ff; color: var(--primary); }
+
+    .print-footer {
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 14px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--line);
+    }
+
+    @media print {
+      body { background: #fff; padding: 0; }
+      .app-bar, .bottom-nav, .actions, .no-print, .toast, .sig-badge { display: none !important; }
+      .view { display: none !important; }
+      #view-bill { display: block !important; }
+      .container { margin: 0; padding: 0; max-width: 100%; }
+      .card { box-shadow: none; border-radius: 0; padding: 6px; margin: 0; }
+      .table-wrap { border: none; overflow: visible; }
+      table { min-width: 0; }
+      input, select { border: none !important; padding: 0 !important; background: transparent !important; appearance: none; }
+      .del-btn { display: none !important; }
+      .sig-box { background: none; border: none; padding: 4px 0 0; }
+      body.thermal-80 .container { max-width: 80mm; }
+      body.thermal-80 .shop-head h1 { font-size: 15px; }
+      body.thermal-80 th, body.thermal-80 td { font-size: 11px; padding: 4px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="app-bar">
+    <div>
+      <div class="app-title">Kashmi Electric Store</div>
+      <div class="app-sub" id="draftStatus">Auto-saved</div>
+    </div>
+    <button class="chip-btn" onclick="switchView('history')">Bills (<span id="billCount">0</span>)</button>
+  </header>
+
+  <main class="container">
+    <!-- BILL TAB -->
+    <section id="view-bill" class="view active">
+      <div class="card">
+        <div class="shop-head">
+          <h1>M/s KASHMI ELECTRIC STORE</h1>
+          <p><strong>Prop:</strong> Sarfaraz Ahmad</p>
+          <p>Near Petrol Pump, Jansath Morna Road, Kakrauli</p>
+          <p><strong>Mob:</strong> 9568120045, 8126766836</p>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <label for="custName">Customer Name</label>
+            <input type="text" id="custName" placeholder="Customer ka naam" oninput="saveDraft()" />
+          </div>
+          <div>
+            <label for="billDate">Date</label>
+            <input type="date" id="billDate" onchange="saveDraft()" />
+          </div>
+          <div>
+            <label for="billNo">Bill No.</label>
+            <input type="text" id="billNo" placeholder="e.g. 101" oninput="saveDraft()" />
+          </div>
+          <div>
+            <label for="custMob">Customer Mobile</label>
+            <input type="tel" id="custMob" placeholder="Optional" oninput="saveDraft()" />
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width: 45%;">Item Description</th>
+                <th style="width: 15%;" class="num">Qty</th>
+                <th style="width: 17%;" class="num">Rate (₹)</th>
+                <th style="width: 17%;" class="num">Amount (₹)</th>
+                <th style="width: 6%;" class="no-print"></th>
+              </tr>
+            </thead>
+            <tbody id="itemsBody"></tbody>
+          </table>
+        </div>
+
+        <div class="totals">
+          <div class="total-row">
+            <span>Subtotal</span>
+            <span id="subtotal">₹ 0.00</span>
+          </div>
+          <div class="total-row">
+            <span>Discount (₹)</span>
+            <input type="number" id="discount" value="0" min="0" step="any" oninput="calculate()" />
+          </div>
+          <div class="total-row">
+            <span>GST (%)</span>
+            <input type="number" id="gstPercent" value="0" min="0" max="100" step="any" oninput="calculate()" />
+          </div>
+          <div class="total-row">
+            <span>GST Amount</span>
+            <span id="gstAmount">₹ 0.00</span>
+          </div>
+          <div class="total-row grand-row">
+            <span>Grand Total</span>
+            <span id="grandTotal">₹ 0.00</span>
+          </div>
+        </div>
+
+        <div class="sig-section">
+          <div class="sig-box">
+            <span class="sig-badge">Digital Signature</span>
+            <div class="sig-urdu" lang="ur" dir="rtl">سرفراز احمد</div>
+            <svg class="sig-svg" viewBox="0 0 220 22" fill="none" aria-hidden="true">
+              <path d="M12 15 C55 4, 115 21, 208 10" stroke="#0f296b" stroke-width="1.6" stroke-linecap="round" opacity="0.65"/>
+            </svg>
+            <div class="sig-line">Authorized Signatory • Sarfaraz Ahmad</div>
+          </div>
+        </div>
+
+        <div class="row-flex no-print" style="align-items:center;">
+          <label for="paperSize" style="margin:0;">Print Format:</label>
+          <select id="paperSize" style="width:auto; padding:6px 10px;" onchange="applyPaperClass()">
+            <option value="a4">Standard / A4</option>
+            <option value="thermal-80">Thermal 80mm</option>
+          </select>
+        </div>
+
+        <div class="actions">
+          <button class="btn btn-add" onclick="addRow()">+ Add Item</button>
+          <button class="btn btn-save" onclick="saveBillToHistory()">Save Bill</button>
+          <button class="btn btn-print" onclick="printBill()">Print / PDF</button>
+          <button class="btn btn-wa" onclick="shareWhatsApp()">WhatsApp</button>
+          <button class="btn btn-new" onclick="newBill()">New Bill</button>
+        </div>
+
+        <div class="print-footer">Thank you for shopping with Kashmi Electric Store!</div>
+      </div>
+    </section>
+
+    <!-- HISTORY TAB -->
+    <section id="view-history" class="view">
+      <div class="card">
+        <h2 style="margin:0 0 10px; font-size:18px; color:var(--primary);">Saved Bills</h2>
+        <div id="historyList"></div>
+        <div class="row-flex">
+          <button class="small-btn load-btn" onclick="exportBackup()">Export Backup</button>
+          <button class="small-btn load-btn" onclick="document.getElementById('importFile').click()">Import Backup</button>
+          <input type="file" id="importFile" accept="application/json" style="display:none;" onchange="importBackup(event)" />
+        </div>
+      </div>
+    </section>
+
+    <!-- QUICK ITEMS TAB -->
+    <section id="view-items" class="view">
+      <div class="card">
+        <h2 style="margin:0 0 10px; font-size:18px; color:var(--primary);">Quick Items (Rate List)</h2>
+        <div class="grid-2" style="margin-bottom:10px;">
+          <input type="text" id="presetName" placeholder="e.g. 1.5mm Wire Bundle" />
+          <input type="number" id="presetRate" placeholder="Rate (₹)" min="0" step="any" />
+        </div>
+        <button class="btn btn-add" style="width:100%; margin-bottom:12px;" onclick="addPreset()">+ Save to Quick Items</button>
+        <div id="presetList"></div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" id="nav-bill" onclick="switchView('bill')">Bill</button>
+    <button class="nav-btn" id="nav-history" onclick="switchView('history')">History</button>
+    <button class="nav-btn" id="nav-items" onclick="switchView('items')">Items</button>
+  </nav>
+
+  <script>
+    const DRAFT_KEY = "kashmi_draft_v2";
+    const BILLS_KEY = "kashmi_bills_v2";
+    const PRESETS_KEY = "kashmi_presets_v2";
+
+    const itemsBody = document.getElementById("itemsBody");
+    const billDate = document.getElementById("billDate");
+    billDate.valueAsDate = new Date();
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function safeRead(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch {
+        return fallback;
+      }
+    }
+
+    function safeWrite(key, val) {
+      try {
+        localStorage.setItem(key, JSON.stringify(val));
+        return true;
+      } catch {
+        showToast("Storage full — backup export karein");
+        return false;
+      }
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 2200);
+    }
+
+    function switchView(name) {
+      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById("view-" + name).classList.add("active");
+      document.getElementById("nav-" + name).classList.add("active");
+      if (name === "history") renderHistory();
+      if (name === "items") renderPresets();
+    }
+
+    function addRow(name = "", qty = 1, rate = "") {
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td><input type="text" class="item-name" placeholder="Wire / LED / Switch..." value="${escapeHtml(name)}" oninput="saveDraft()" /></td>
+        <td><input type="number" class="num qty" value="${escapeHtml(qty)}" min="0" step="any" oninput="calculate()" /></td>
+        <td><input type="number" class="num rate" placeholder="0" value="${escapeHtml(rate)}" min="0" step="any" oninput="calculate()" /></td>
+        <td class="num amt">0.00</td>
+        <td class="no-print" style="text-align:center;">
+          <button class="del-btn" onclick="this.closest('tr').remove(); calculate();">×</button>
+        </td>
+      `;
+      itemsBody.appendChild(tr);
+      calculate();
+    }
+
+    function getBillData() {
+      const rows = [...itemsBody.querySelectorAll("tr")].map(tr => ({
+        name: tr.querySelector(".item-name").value.trim(),
+        qty: parseFloat(tr.querySelector(".qty").value) || 0,
+        rate: parseFloat(tr.querySelector(".rate").value) || 0
+      }));
+      const subtotal = rows.reduce((s, r) => s + r.qty * r.rate, 0);
+      const discount = Math.max(0, parseFloat(document.getElementById("discount").value) || 0);
+      const gstPercent = Math.max(0, parseFloat(document.getElementById("gstPercent").value) || 0);
+      const taxable = Math.max(0, subtotal - discount);
+      const gstAmount = (taxable * gstPercent) / 100;
+      const grandTotal = taxable + gstAmount;
+      return {
+        custName: document.getElementById("custName").value.trim(),
+        billDate: billDate.value,
+        billNo: document.getElementById("billNo").value.trim(),
+        custMob: document.getElementById("custMob").value.trim(),
+        rows,
+        subtotal,
+        discount,
+        gstPercent,
+        gstAmount,
+        grandTotal
+      };
+    }
+
+    function calculate() {
+      let sub = 0;
+      itemsBody.querySelectorAll("tr").forEach(tr => {
+        const qty = parseFloat(tr.querySelector(".qty").value) || 0;
+        const rate = parseFloat(tr.querySelector(".rate").value) || 0;
+        const amt = qty * rate;
+        tr.querySelector(".amt").textContent = amt.toFixed(2);
+        sub += amt;
+      });
+      const disc = Math.max(0, parseFloat(document.getElementById("discount").value) || 0);
+      const gstPct = Math.max(0, parseFloat(document.getElementById("gstPercent").value) || 0);
+      const taxable = Math.max(0, sub - disc);
+      const gstAmt = (taxable * gstPct) / 100;
+      const grand = taxable + gstAmt;
+
+      document.getElementById("subtotal").textContent = "₹ " + sub.toFixed(2);
+      document.getElementById("gstAmount").textContent = "₹ " + gstAmt.toFixed(2);
+      document.getElementById("grandTotal").textContent = "₹ " + grand.toFixed(2);
+      saveDraft();
+    }
+
+    function saveDraft() {
+      if (safeWrite(DRAFT_KEY, getBillData())) {
+        document.getElementById("draftStatus").textContent = "Auto-saved";
+      }
+    }
+
+    function loadBillData(data) {
+      document.getElementById("custName").value = data.custName || "";
+      billDate.value = data.billDate || new Date().toISOString().slice(0, 10);
+      document.getElementById("billNo").value = data.billNo || "";
+      document.getElementById("custM
